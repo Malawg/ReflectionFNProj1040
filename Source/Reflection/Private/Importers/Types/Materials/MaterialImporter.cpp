@@ -35,14 +35,43 @@ UObject* IMaterialImporter::CreateAsset(UObject* CreatedAsset) {
 	return IImporter::CreateAsset(Material);
 }
 
+namespace {
+	/* Removes the null slots from the expression list, in the JSON, so nothing downstream sees them.
+	 * Returns how many were dropped. */
+	int32 StripNullExpressions(const TSharedPtr<FJsonObject>& Properties) {
+		TSharedPtr<FJsonObject> Owner = Properties;
+
+		const TSharedPtr<FJsonObject>* Collection;
+		if (Properties->TryGetObjectField(TEXT("ExpressionCollection"), Collection)) {
+			Owner = *Collection;
+		}
+
+		const TArray<TSharedPtr<FJsonValue>>* Expressions = nullptr;
+		if (!Owner->TryGetArrayField(TEXT("Expressions"), Expressions)) {
+			return 0;
+		}
+
+		TArray<TSharedPtr<FJsonValue>> Kept;
+		for (const TSharedPtr<FJsonValue>& Expression : *Expressions) {
+			if (Expression.IsValid() && !Expression->IsNull()) {
+				Kept.Add(Expression);
+			}
+		}
+
+		const int32 Dropped = Expressions->Num() - Kept.Num();
+		Owner->SetArrayField(TEXT("Expressions"), Kept);
+		return Dropped;
+	}
+}
+
 bool IMaterialImporter::Import() {
 	UMaterial* Material = Create<UMaterial>();
 
 	/* Clear any default expressions the engine adds */
 #if UE5_1_BEYOND
-	Material->GetExpressionCollection().Empty();
+	Material->GetExpressionCollection().Expressions.RemoveAll([](const UMaterialExpression* E) { return E == nullptr; });
 #else
-	Material->Expressions.Empty();
+	Material->Expressions.RemoveAll([](const UMaterialExpression* E) { return E == nullptr; });
 #endif
 
 	/* Define material data from the JSON */
@@ -51,9 +80,14 @@ bool IMaterialImporter::Import() {
 
 	/* Whatever would be built out of a list with holes in it is not this material */
 	if (HasNullExpressions(Props)) {
-		ReportNullExpressions();
+		/* bImportPartialMaterials: new bool on UReflectionSettings, or hardcode true while testing */
+		if (!GetSettings()->bImportPartialMaterials) {
+			ReportNullExpressions();
+			return false;
+		}
 
-		return false;
+		const int32 Dropped = StripNullExpressions(Props);
+		GLog->Log(*FString::Printf(TEXT("Reflection: \"%s\" imported partially, %d missing expression slots dropped"), *GetAssetName(), Dropped));
 	}
 
 	/* Map out each expression for easier access */

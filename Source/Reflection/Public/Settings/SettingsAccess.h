@@ -32,6 +32,7 @@ inline const FRModdingSettings& GetModdingAssetSettings() {
 		Settings.MetaHuman.Bake = ERDnaBake::None;
 		Settings.MetaHuman.Curves = ERDnaCurves::Controls;
 		Settings.CurveMapping = ERCurveMapping::DataAsset;
+		//Settings.bImportPartialMaterials = false;
 
 		return Settings;
 	}();

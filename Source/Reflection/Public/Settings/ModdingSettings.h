@@ -25,6 +25,9 @@ public:
 	/* What a curve mapping is brought in as. */
 	UPROPERTY(EditAnywhere, DisplayName = "Curve Mapping", Config, Category = Settings)
 	ERCurveMapping CurveMapping = ERCurveMapping::DataAsset;
+
+	//UPROPERTY(EditAnywhere, Config, Category = Debug)
+	//bool bImportPartialMaterials = false;
 };
 
 UCLASS(Config = EditorPerProjectUserSettings, DefaultConfig)

@@ -98,6 +98,9 @@ public:
 	UPROPERTY(EditAnywhere, DisplayName = "Level", Config, Category = Settings, meta = (EditCondition = "EnableExperiments"))
 	FRLevelSettings Level;
 
+	UPROPERTY(EditAnywhere, Config, Category = Settings)
+	bool bImportPartialMaterials = false;
+
 	/* On, the reflect button opens a file dialog and imports a json you exported yourself. Off, it
 	 * asks for an asset path and pulls the data from Cloud. */
 	UPROPERTY(

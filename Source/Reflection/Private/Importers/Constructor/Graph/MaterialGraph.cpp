@@ -63,6 +63,18 @@ TSharedPtr<FJsonObject> IMaterialGraph::FindMaterialData(const FString& Type, FU
 
 /* A null in the expression list is a node the export never carried. */
 bool IMaterialGraph::HasNullExpressions(const TSharedPtr<FJsonObject>& Properties) {
+	GLog->Log(TEXT("Reflection: HasNullExpressions reached"));
+
+	FString Dump;
+	TSharedRef<TJsonWriter<>> Writer = TJsonWriterFactory<>::Create(&Dump);
+	FJsonSerializer::Serialize(Properties.ToSharedRef(), Writer);
+
+	const FString DumpDir = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("ReflectionDebug"));
+	IFileManager::Get().MakeDirectory(*DumpDir, true);
+	const bool bSaved = FFileHelper::SaveStringToFile(Dump, *(DumpDir / TEXT("LastMaterialProperties.json")));
+
+	GLog->Log(*FString::Printf(TEXT("Reflection: dump saved=%d to %s"), bSaved, *DumpDir));
+
 	const TArray<TSharedPtr<FJsonValue>>* Expressions = nullptr;
 	const TSharedPtr<FJsonObject>* ExpressionCollection;
 
