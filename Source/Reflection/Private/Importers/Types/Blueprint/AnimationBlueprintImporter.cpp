@@ -3,7 +3,10 @@
 #include "Importers/Types/Blueprint/AnimationBlueprintImporter.h"
 #include "Importers/Types/Blueprint/BlueprintCompile.h"
 #include "AnimGraphNode_BlendListByInt.h"
+/* 4.23 is where a node driving something of its own grew a base of its own */
+#if !UE4_22_BELOW
 #include "AnimGraphNode_CustomProperty.h"
+#endif
 #include "Kismet/KismetMathLibrary.h"
 #include "K2Node_CallFunction.h"
 #include "K2Node_VariableGet.h"
@@ -26,6 +29,7 @@
 #include "AnimGraphNode_StateResult.h"
 #include "AnimGraphNode_UseCachedPose.h"
 #include "Animation/AnimBlueprint.h"
+#include "Importers/Types/Animation/PreviewMesh.h"
 #include "Kismet2/BlueprintEditorUtils.h"
 
 #include "Importers/Types/Blueprint/Utilities/AnimationBlueprintUtilities.h"
@@ -607,6 +611,9 @@ bool IAnimationBlueprintImporter::Import() {
 		UE_LOG(LogReflection, Display, TEXT("%d graph(s) blend the way they were set to"), Blended);
 	}
 
+	/* Opened on whatever mesh the folder keeps, since the cook drops what it was previewed on */
+	FPreviewMesh::FromFolder(AnimBlueprint, AnimBlueprint->TargetSkeleton);
+
 	return OnAssetCreation(AnimBlueprint);
 }
 
@@ -1083,7 +1090,7 @@ void IAnimationBlueprintImporter::Draw(UAnimGraphNode_Base* Node, const FName Me
 	if (Onto->LinkedTo.Num() > 0) return;
 
 	/* The variable, read where the node that wants it is */
-	UK2Node_VariableGet* Reads = NewObject<UK2Node_VariableGet>(Into);
+	UK2Node_VariableGet* Reads = NewObject<UK2Node_VariableGet>(Into, UK2Node_VariableGet::StaticClass(), NAME_None, RF_Transactional);
 
 	Into->AddNode(Reads, false, false);
 
@@ -1102,7 +1109,7 @@ void IAnimationBlueprintImporter::Draw(UAnimGraphNode_Base* Node, const FName Me
 
 	/* And the Not that turns it round, where it was turned round */
 	if (bTurned) {
-		UK2Node_CallFunction* Turns = NewObject<UK2Node_CallFunction>(Into);
+		UK2Node_CallFunction* Turns = NewObject<UK2Node_CallFunction>(Into, UK2Node_CallFunction::StaticClass(), NAME_None, RF_Transactional);
 
 		Into->AddNode(Turns, false, false);
 
@@ -1890,6 +1897,7 @@ void IAnimationBlueprintImporter::HandleNodeDeserialization(FUObjectExportContai
 		 * itself, against this node. */
 		TArray<FString> Handing;
 
+#if !UE4_22_BELOW
 		if (Cast<UAnimGraphNode_CustomProperty>(Node) != nullptr) {
 			if (const TArray<TSharedPtr<FJsonValue>>* Listed = nullptr; NodeProperties->TryGetArrayField(TEXT("DestPropertyNames"), Listed)) {
 				for (const TSharedPtr<FJsonValue>& One : *Listed) {
@@ -1900,6 +1908,7 @@ void IAnimationBlueprintImporter::HandleNodeDeserialization(FUObjectExportContai
 			NodeProperties->RemoveField(TEXT("SourcePropertyNames"));
 			NodeProperties->RemoveField(TEXT("DestPropertyNames"));
 		}
+#endif
 
 		/* What rig to run, said the way this engine says it.
 		 *
@@ -2265,6 +2274,9 @@ void IAnimationBlueprintImporter::SettleInputPoses(UEdGraph* Layer) const {
 
 		if (!UAnimationGraphSchema::IsPosePin(Type)) continue;
 
+		/* A node carrying no name and no order cannot be matched to a parameter, which is
+		 * every one of them before 4.23 */
+#if !UE4_22_BELOW
 		for (UAnimGraphNode_LinkedInputPose* One : Taking) {
 			if (One->Node.Name != Parameter->GetFName()) continue;
 
@@ -2275,6 +2287,7 @@ void IAnimationBlueprintImporter::SettleInputPoses(UEdGraph* Layer) const {
 			One->FunctionReference.SetExternalMember(Layer->GetFName(), Declaring);
 			One->Modify();
 		}
+#endif
 
 		Which++;
 	}
