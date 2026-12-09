@@ -17,7 +17,7 @@ public class Reflection : ModuleRules {
 		/* Nothing reads this any more: the way in is the Direct Asset Data setting */
 		var bCloudServer = true;
 
-		PublicDefinitions.Add("REFLECTION_CLOUD_SERVER=" + (bCloudServer ? "1" : "0"));
+		PublicDefinitions.Add("REFLECTION_CLOUD_SERVER=" + (bCloudServer ? "1" : "0")); 
 
 		/* Control Rig ships as an engine plugin, and an engine it was stripped out of has nothing to
 		 * link the rig importer against. The rig API this is written against is the UE5 one, so 4.26

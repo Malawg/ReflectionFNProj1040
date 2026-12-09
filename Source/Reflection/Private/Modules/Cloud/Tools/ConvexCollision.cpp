@@ -12,7 +12,7 @@ void TToolConvexCollision::Process(UObject* Object, const TArray<TSharedPtr<FJso
 	UStaticMesh* StaticMesh = Cast<UStaticMesh>(Object);
 	if (StaticMesh == nullptr) return;
 
-	/* Get Body Setup (different in Unreal Engine versions) ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ */
+	/* Get Body Setup (different in Unreal Engine versions) ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ */ 
 #if !UE4_27_ONLY_BELOW
 	UBodySetup* BodySetup = StaticMesh->GetBodySetup();
 #else

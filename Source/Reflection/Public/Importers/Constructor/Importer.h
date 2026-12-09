@@ -12,7 +12,7 @@
 /* ReSharper disable once CppUnusedIncludeDirective */
 #include "Macros.h"
 
-/* ReSharper disable once CppUnusedIncludeDirective */
+/* ReSharper disable once CppUnusedIncludeDirective */ 
 #include "TypesHelper.h"
 
 #include "Registry/RegistrationInfo.h"

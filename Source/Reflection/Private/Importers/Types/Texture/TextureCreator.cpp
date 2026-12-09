@@ -16,7 +16,7 @@
 
 bool FTextureCreator::Create(const FString& Type, const TSharedPtr<FJsonObject>& Export, TArray<uint8>& Data, UTexture*& OutTexture) {
 	if (Type == TEXT("Texture2D")) {
-		return CreateTexture2D<UTexture2D>(OutTexture, Data, Export);
+		return CreateTexture2D<UTexture2D>(OutTexture, Data, Export); 
 	}
 
 	if (Type == TEXT("TextureLightProfile")) {

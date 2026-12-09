@@ -4,7 +4,15 @@
 
 #include "Containers/Export.h"
 #include "Containers/ExportContainer.h"
+
+#include "Engine/Compatibility.h"
+/* AssetRegistryModule.h only moved under an AssetRegistry/ folder later on */
+#if UE4_25_BELOW
 #include "AssetRegistryModule.h"
+#else
+#include "AssetRegistry/AssetRegistryModule.h"
+#endif
+
 #include "Importers/Constructor/Asset.h"
 #include "Importers/Constructor/ImportIssues.h"
 #include "Importers/Constructor/Types.h"
@@ -28,6 +36,12 @@
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "GameFramework/WorldSettings.h"
+
+#if UE5_5_BEYOND
+/* 5.5 moved the per level simplification settings out of WorldSettings, which now only forward
+ * declares them */
+#include "HLOD/HLODSetup.h"
+#endif
 #include "Engine/LODActor.h"
 #include "Engine/HLODProxy.h"
 #include "HierarchicalLOD.h"
@@ -237,8 +251,8 @@ UWorld* FLevelRead::LevelFor(UPackage* Package) const {
 		.CreateAISystem(false);
 
 
-	/* [4.26]	This overload of CreateWorld does not exist under 4.26. */
-	#if !UE4_26
+	/* The overload that is handed what to initialise only exists from 5.0 */
+	#if ENGINE_UE5
 	/* Named for the asset, and not rooted: a rooted world is still standing when its own level is opened */
 	UWorld* Made = UWorld::CreateWorld(EWorldType::Inactive, false, FName(*FPackageName::GetShortName(Package)),
 		Package, /* bAddToRoot */ false, ERHIFeatureLevel::Num);
@@ -840,7 +854,8 @@ FRLevelReadResult FLevelRead::Read(const TArray<TSharedPtr<FJsonValue>>& Exports
 	/* [4.26] 	Under the 4.26.2 engine, we don't have access to IsEmpty on a TArray.
 	 *			Getting Max == 0 *should* return the same functionality. */
 	#if !UE4_26
-	if (!SubLevels.Num() == 0) {
+
+	if (SubLevels.Num() > 0) {
 	#else
 	if (SubLevels.Max() != 0) {
 	#endif
@@ -849,7 +864,7 @@ FRLevelReadResult FLevelRead::Read(const TArray<TSharedPtr<FJsonValue>>& Exports
 		UE_LOG(LogReflection, Display, TEXT("\"%s\" brings in %d level(s): %d read, %d already here, %d could not be"),
 			*Name, SubLevels.Num(), Result.SubLevels, SubLevels.Num() - Result.SubLevels - Result.MissingSubLevels,
 			Result.MissingSubLevels);
-	}
+	} 
 
 	return Result;
 }

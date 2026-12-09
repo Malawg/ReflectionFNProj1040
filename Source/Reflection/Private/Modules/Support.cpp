@@ -30,7 +30,7 @@ void FReflectionSupport::Register() {
 		return;
 	}
 
-	if (Handle.IsValid()) return;
+	if (Handle.IsValid()) return; 
 
 	/* Switched off, so there is no clock to turn */
 	if (const UReflectionSettings* Settings = GetSettings(); Settings != nullptr && !Settings->ShowSupportPrompt) {
@@ -92,7 +92,7 @@ bool FReflectionSupport::IsQuiet() {
 	/* [4.26] 	Under the 4.26.2 engine, we don't have access to IsEmpty on a TArray.
 	 *			Getting Max == 0 *should* return the same functionality. */
 	#if !UE4_26
-	if (NotificationBudget::AtCap() || !NotificationBudget::Live.Num() == 0) return false;
+	if (NotificationBudget::AtCap() || NotificationBudget::Live.Num() > 0) return false;
 	#else
 	if (NotificationBudget::AtCap() || NotificationBudget::Live.Max() != 0) return false;
 	#endif

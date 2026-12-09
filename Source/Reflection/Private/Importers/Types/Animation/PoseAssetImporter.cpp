@@ -3,7 +3,7 @@
 #include "Importers/Types/Animation/PoseAssetImporter.h"
 #include "Animation/AnimSequence.h"
 #include "Animation/PoseAsset.h"
-#include "Engine/EngineUtilities.h"
+#include "Engine/EngineUtilities.h" 
 
 /* AssetRegistryModule.h only moved under an AssetRegistry/ folder later on */
 #if UE4_25_BELOW

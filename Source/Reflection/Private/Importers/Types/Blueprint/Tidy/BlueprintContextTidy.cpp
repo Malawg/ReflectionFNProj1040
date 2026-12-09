@@ -17,7 +17,7 @@ namespace {
 	 * tidying leaves what it covers alone, which is the right answer: the call and the cast are
 	 * what the bytecode says and they work. */
 	UClass* ContextNodeClass() {
-		static UClass* Kind = FindObject<UClass>(nullptr, TEXT("/Script/BlueprintContextEditor.K2Node_GetBlueprintContext"));
+		static UClass* Kind = FindObject<UClass>(nullptr, TEXT("/Script/BlueprintContextEditor.K2Node_GetBlueprintContext")); 
 
 		return Kind;
 	}
